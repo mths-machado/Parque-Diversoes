@@ -19,4 +19,51 @@ class AtracaoService {
         .map((item) => Atracao.fromJson(item as Map<String, dynamic>))
         .toList();
   }
+
+  // cria uma nova atracao na api
+  Future<Atracao> criar(Atracao a) async {
+    final res = await http.post(
+      Uri.parse(baseUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(a.toJson()),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception('Erro ao criar atracao (${res.statusCode})');
+    }
+
+    return Atracao.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+
+  // atualiza uma atracao existente na api
+  Future<Atracao> atualizar(Atracao a) async {
+    if (a.apiId == null && a.id == null) {
+      throw Exception('Atracao sem id para atualizar');
+    }
+
+    final res = await http.put(
+      Uri.parse('$baseUrl/${a.endpointId}'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(a.toJson()),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception('Erro ao atualizar atracao (${res.statusCode})');
+    }
+
+    return Atracao.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+
+  // exclui uma atracao na api
+  Future<void> excluir(Atracao a) async {
+    if (a.apiId == null && a.id == null) {
+      throw Exception('Atracao sem id para excluir');
+    }
+
+    final res = await http.delete(Uri.parse('$baseUrl/${a.endpointId}'));
+
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      throw Exception('Erro ao excluir atracao (${res.statusCode})');
+    }
+  }
 }

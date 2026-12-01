@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/atracao.dart';
 import '../services/atracao_service.dart';
+import 'form_screen.dart';
 
 class ListaScreen extends StatefulWidget {
   const ListaScreen({super.key});
@@ -47,11 +48,92 @@ class _ListaScreenState extends State<ListaScreen> {
     }
   }
 
+  // abre o formulario de cadastro/edicao e recarrega se houver alteracao
+  Future<void> _abrirFormulario([Atracao? atracao]) async {
+    if (atracao != null && atracao.apiId == null && atracao.id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erro ao editar: atracao sem id.')),
+      );
+      return;
+    }
+
+    final salvou = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FormScreen(atracao: atracao),
+      ),
+    );
+
+    if (salvou == true && mounted) {
+      await _carregar();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            atracao != null
+                ? 'Atracao atualizada!'
+                : 'Atracao cadastrada com sucesso!',
+          ),
+        ),
+      );
+    }
+  }
+
+  // confirma com o usuario e exclui a atracao na api
+  Future<void> _confirmarExclusao(Atracao atracao) async {
+    if (atracao.apiId == null && atracao.id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erro ao excluir: atracao sem id.')),
+      );
+      return;
+    }
+
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmar exclusao'),
+        content: Text('Deseja excluir ${atracao.nome}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmou != true || !mounted) return;
+
+    try {
+      await _service.excluir(atracao);
+      if (!mounted) return;
+      await _carregar(mostrarLoading: false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Atracao excluida!')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao excluir atracao: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Atracoes')),
       body: _buildBody(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _abrirFormulario(),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
@@ -91,13 +173,71 @@ class _ListaScreenState extends State<ListaScreen> {
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: _atracoes.length,
               itemBuilder: (context, index) {
                 final atracao = _atracoes[index];
-                return ListTile(
-                  title: Text(atracao.nome),
-                  subtitle: Text(
-                    '${atracao.categoria}\nAltura minima: ${atracao.alturaMinima} cm',
+                final colorScheme = Theme.of(context).colorScheme;
+                return Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    onTap: () => _abrirFormulario(atracao),
+                    leading: CircleAvatar(
+                      backgroundColor: colorScheme.primaryContainer,
+                      foregroundColor: colorScheme.onPrimaryContainer,
+                      child: const Icon(Icons.attractions),
+                    ),
+                    title: Text(
+                      atracao.nome,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            atracao.categoria,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text('Altura minima: ${atracao.alturaMinima} cm'),
+                      ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          tooltip: 'Editar',
+                          onPressed: () => _abrirFormulario(atracao),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          tooltip: 'Excluir',
+                          onPressed: () => _confirmarExclusao(atracao),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
