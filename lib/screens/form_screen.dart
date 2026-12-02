@@ -70,8 +70,9 @@ class _FormScreenState extends State<FormScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _salvando = false);
+      final detalhe = e.toString().replaceFirst('Exception: ', '');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao salvar atração: $e')),
+        SnackBar(content: Text('Erro ao salvar atração: $detalhe')),
       );
     }
   }

@@ -1,4 +1,4 @@
-# Parque-Diversoes - Gerenciamento de Atracoes
+# Parque-Diversoes - Gerenciamento de Atrações
 
 Aplicativo Flutter desenvolvido para a disciplina **CMP2304 (Tecnologia de Construção de Software I)**, que realiza o CRUD completo (listar, cadastrar, editar e excluir) de atrações de um parque de diversões consumindo uma API REST.
 
@@ -121,7 +121,7 @@ flutter run
 ## Funcionalidades Implementadas
 
 - **Listagem de atrações (`GET /atracoes`):** exibe todas as atrações em cards estilizados com nome, categoria e altura mínima, incluindo atualização por gesto (*pull-to-refresh*), estado de carregamento, mensagem para lista vazia e tratamento de erros com opção de tentar novamente.
-- **Cadastro de nova atração (`POST /atracoes`):** formulário acessado pelo botão flutuante (`+`) com validação de campos obrigatórios e verificação de número inteiro maior que zero para a altura mínima.
+- **Cadastro de nova atração (`POST /atracoes`):** formulário acessado pelo botão flutuante (`+ Nova Atração`) com validação de campos obrigatórios e verificação de número inteiro maior que zero para a altura mínima.
 - **Edição de atração existente (`PUT /atracoes/:id`):** acionada ao tocar no card ou no ícone de lápis, preenchendo os dados atuais da atração no formulário e salvando as alterações na API.
 - **Exclusão de atração (`DELETE /atracoes/:id`):** acionada pelo ícone de lixeira com exibição de diálogo (`AlertDialog`) para confirmação antes de remover o registro na API.
 

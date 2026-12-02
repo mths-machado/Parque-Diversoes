@@ -41,8 +41,9 @@ class _ListaScreenState extends State<ListaScreen> {
       });
     } catch (e) {
       if (!mounted) return;
+      final detalhe = e.toString().replaceFirst('Exception: ', '');
       setState(() {
-        _erro = 'Não foi possível carregar as atrações: $e';
+        _erro = 'Não foi possível carregar as atrações.\n$detalhe';
         _carregando = false;
       });
     }
@@ -119,8 +120,9 @@ class _ListaScreenState extends State<ListaScreen> {
       );
     } catch (e) {
       if (!mounted) return;
+      final detalhe = e.toString().replaceFirst('Exception: ', '');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao excluir atração: $e')),
+        SnackBar(content: Text('Erro ao excluir atração: $detalhe')),
       );
     }
   }
@@ -167,10 +169,16 @@ class _ListaScreenState extends State<ListaScreen> {
     if (_erro != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Icon(
+                Icons.cloud_off_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              const SizedBox(height: 12),
               Text(_erro!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(

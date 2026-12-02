@@ -11,7 +11,7 @@ class AtracaoService {
     final res = await http.get(Uri.parse(baseUrl));
 
     if (res.statusCode != 200) {
-      throw Exception('Erro ao carregar atracoes (${res.statusCode})');
+      throw Exception('Erro ao carregar atrações (${res.statusCode})');
     }
 
     final List<dynamic> dados = jsonDecode(res.body);
@@ -29,7 +29,7 @@ class AtracaoService {
     );
 
     if (res.statusCode != 200 && res.statusCode != 201) {
-      throw Exception('Erro ao criar atracao (${res.statusCode})');
+      throw Exception('Erro ao criar atração (${res.statusCode})');
     }
 
     return Atracao.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
@@ -38,7 +38,7 @@ class AtracaoService {
   // atualiza uma atracao existente na api
   Future<Atracao> atualizar(Atracao a) async {
     if (a.apiId == null && a.id == null) {
-      throw Exception('Atracao sem id para atualizar');
+      throw Exception('Atração sem id para atualizar');
     }
 
     final res = await http.put(
@@ -48,7 +48,7 @@ class AtracaoService {
     );
 
     if (res.statusCode != 200 && res.statusCode != 201) {
-      throw Exception('Erro ao atualizar atracao (${res.statusCode})');
+      throw Exception('Erro ao atualizar atração (${res.statusCode})');
     }
 
     return Atracao.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
@@ -57,13 +57,13 @@ class AtracaoService {
   // exclui uma atracao na api
   Future<void> excluir(Atracao a) async {
     if (a.apiId == null && a.id == null) {
-      throw Exception('Atracao sem id para excluir');
+      throw Exception('Atração sem id para excluir');
     }
 
     final res = await http.delete(Uri.parse('$baseUrl/${a.endpointId}'));
 
     if (res.statusCode != 200 && res.statusCode != 204) {
-      throw Exception('Erro ao excluir atracao (${res.statusCode})');
+      throw Exception('Erro ao excluir atração (${res.statusCode})');
     }
   }
 }
