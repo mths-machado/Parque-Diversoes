@@ -42,7 +42,7 @@ class _ListaScreenState extends State<ListaScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _erro = 'Nao foi possivel carregar as atracoes: $e';
+        _erro = 'Não foi possível carregar as atrações: $e';
         _carregando = false;
       });
     }
@@ -52,7 +52,7 @@ class _ListaScreenState extends State<ListaScreen> {
   Future<void> _abrirFormulario([Atracao? atracao]) async {
     if (atracao != null && atracao.apiId == null && atracao.id == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Erro ao editar: atracao sem id.')),
+        const SnackBar(content: Text('Erro ao editar: atração sem id.')),
       );
       return;
     }
@@ -71,8 +71,8 @@ class _ListaScreenState extends State<ListaScreen> {
         SnackBar(
           content: Text(
             atracao != null
-                ? 'Atracao atualizada!'
-                : 'Atracao cadastrada com sucesso!',
+                ? 'Atração atualizada!'
+                : 'Atração cadastrada com sucesso!',
           ),
         ),
       );
@@ -83,7 +83,7 @@ class _ListaScreenState extends State<ListaScreen> {
   Future<void> _confirmarExclusao(Atracao atracao) async {
     if (atracao.apiId == null && atracao.id == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Erro ao excluir: atracao sem id.')),
+        const SnackBar(content: Text('Erro ao excluir: atração sem id.')),
       );
       return;
     }
@@ -91,7 +91,7 @@ class _ListaScreenState extends State<ListaScreen> {
     final confirmou = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmar exclusao'),
+        title: const Text('Confirmar exclusão'),
         content: Text('Deseja excluir ${atracao.nome}?'),
         actions: [
           TextButton(
@@ -115,24 +115,46 @@ class _ListaScreenState extends State<ListaScreen> {
       await _carregar(mostrarLoading: false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Atracao excluida!')),
+        const SnackBar(content: Text('Atração excluída!')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao excluir atracao: $e')),
+        SnackBar(content: Text('Erro ao excluir atração: $e')),
       );
     }
   }
 
+  // retorna icone e cor de destaque para cada categoria
+  (IconData, Color) _estiloCategoria(
+    String categoria,
+    ColorScheme colorScheme,
+  ) {
+    return switch (categoria.trim().toLowerCase()) {
+      'radical' => (Icons.local_fire_department, Colors.deepOrange),
+      'familia' || 'família' => (Icons.family_restroom, Colors.teal),
+      'infantil' => (Icons.child_care, Colors.purple),
+      _ => (Icons.attractions, colorScheme.primary),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Atracoes')),
+      appBar: AppBar(
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        title: const Text(
+          'Atrações',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
       body: _buildBody(),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _abrirFormulario(),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Nova Atração'),
       ),
     );
   }
@@ -161,87 +183,152 @@ class _ListaScreenState extends State<ListaScreen> {
       );
     }
 
+    final colorScheme = Theme.of(context).colorScheme;
+
     return RefreshIndicator(
       onRefresh: () => _carregar(mostrarLoading: false),
-      child: _atracoes.isEmpty
-          ? ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
-                SizedBox(height: 200),
-                Center(child: Text('Nenhuma atracao cadastrada')),
-              ],
-            )
-          : ListView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: _atracoes.length,
-              itemBuilder: (context, index) {
-                final atracao = _atracoes[index];
-                final colorScheme = Theme.of(context).colorScheme;
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    onTap: () => _abrirFormulario(atracao),
-                    leading: CircleAvatar(
-                      backgroundColor: colorScheme.primaryContainer,
-                      foregroundColor: colorScheme.onPrimaryContainer,
-                      child: const Icon(Icons.attractions),
-                    ),
-                    title: Text(
-                      atracao.nome,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: _atracoes.isEmpty
+              ? LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.park_outlined,
+                                size: 64,
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.6,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Nenhuma atração cadastrada',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Clique em Nova Atração para cadastrar.',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
                           ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            atracao.categoria,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: _atracoes.length,
+                  itemBuilder: (context, index) {
+                    final atracao = _atracoes[index];
+                    final (icone, cor) = _estiloCategoria(
+                      atracao.categoria,
+                      colorScheme,
+                    );
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        onTap: () => _abrirFormulario(atracao),
+                        leading: CircleAvatar(
+                          backgroundColor: cor.withValues(alpha: 0.15),
+                          foregroundColor: cor,
+                          child: Icon(icone),
+                        ),
+                        title: Text(
+                          atracao.nome,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 4),
+                            Chip(
+                              avatar: Icon(icone, size: 16, color: cor),
+                              label: Text(
+                                atracao.categoria,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: cor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              backgroundColor: cor.withValues(alpha: 0.12),
+                              side: BorderSide(
+                                color: cor.withValues(alpha: 0.3),
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.height,
+                                  size: 16,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Altura mínima: ${atracao.alturaMinima} cm',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text('Altura minima: ${atracao.alturaMinima} cm'),
-                      ],
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit),
-                          tooltip: 'Editar',
-                          onPressed: () => _abrirFormulario(atracao),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit),
+                              tooltip: 'Editar',
+                              onPressed: () => _abrirFormulario(atracao),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              tooltip: 'Excluir',
+                              onPressed: () => _confirmarExclusao(atracao),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          tooltip: 'Excluir',
-                          onPressed: () => _confirmarExclusao(atracao),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ),
     );
   }
 }

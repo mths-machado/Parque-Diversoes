@@ -71,16 +71,22 @@ class _FormScreenState extends State<FormScreen> {
       if (!mounted) return;
       setState(() => _salvando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao salvar atracao: $e')),
+        SnackBar(content: Text('Erro ao salvar atração: $e')),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdicao ? 'Editar Atracao' : 'Nova Atracao'),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        title: Text(
+          _isEdicao ? 'Editar Atração' : 'Nova Atração',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -126,17 +132,17 @@ class _FormScreenState extends State<FormScreen> {
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
                 decoration: const InputDecoration(
-                  labelText: 'Altura minima (cm)',
+                  labelText: 'Altura mínima (cm)',
                   prefixIcon: Icon(Icons.height),
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Informe a altura minima';
+                    return 'Informe a altura mínima';
                   }
                   final altura = int.tryParse(value.trim());
                   if (altura == null || altura <= 0) {
-                    return 'Informe um numero inteiro maior que 0';
+                    return 'Informe um número inteiro maior que 0';
                   }
                   return null;
                 },
